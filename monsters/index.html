@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Printidoo Kawaii Little Monsters Coloring</title>
+<meta name="theme-color" content="#7c4dff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little Monsters Coloring">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;height:100%;font-family:"Trebuchet MS",system-ui,-apple-system,sans-serif;background:#f7f4ff;color:#2a2440;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+[hidden]{display:none!important}
+#home{min-height:100%;padding:env(safe-area-inset-top) 12px 20px;background:radial-gradient(circle at 20% 0,#ece4ff,transparent 50%),radial-gradient(circle at 90% 10%,#ddf7ee,transparent 40%),#f7f4ff}
+.hhead{text-align:center;padding:18px 8px 10px}
+.logo{font-size:clamp(24px,6vw,40px);color:#7c4dff;font-weight:900;letter-spacing:.5px}
+.logo span{color:#00a37a}.logo b{color:#7c4dff}
+.sub{font-size:clamp(15px,3.6vw,20px);color:#7a5a3a;margin-top:4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:1100px;margin:10px auto}
+.tile{position:relative;background:#fff;border-radius:18px;box-shadow:0 4px 12px #0002;overflow:hidden;aspect-ratio:9/16;border:4px solid #fff}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tile .lbl{position:absolute;left:0;right:0;bottom:0;background:#7c4dffee;color:#fff;font-size:14px;font-weight:700;padding:6px 4px;text-align:center}
+.tile.special{border-color:#ffd23f}.tile.special .lbl{background:#00a37a}
+.tile .done{position:absolute;top:6px;right:6px;font-size:22px}
+.foot{text-align:center;font-size:13px;color:#9a7a5a;margin-top:18px}.foot a{color:#7c4dff}
+#editor{position:fixed;inset:0;display:flex;flex-direction:column;background:#ece4ff;padding-top:env(safe-area-inset-top)}
+.topbar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#7c4dff;color:#fff}
+.topbar .title{flex:1;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.ib{font-size:24px;width:46px;height:46px;border-radius:12px;background:#ffffff22}
+.ib:active{transform:scale(.92)}.ib.save{background:#00a37a}
+#wrap{flex:1;position:relative;overflow:hidden;touch-action:none}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;background:#fff;box-shadow:0 6px 24px #0003}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#lines{pointer-events:none}
+#stk{position:absolute;inset:0;pointer-events:none}
+.s{pointer-events:auto;position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:center}
+.s img{width:100%;height:100%;pointer-events:none;display:block}
+.s.sel{outline:6px dashed #00a37a;outline-offset:6px;border-radius:8px}
+#selbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));display:flex;gap:6px;background:#fff;padding:6px;border-radius:16px;box-shadow:0 4px 14px #0003;z-index:5}
+#selbar button{font-size:22px;width:44px;height:44px;border-radius:10px;background:#f3f3f3}
+.tools{background:#fff;padding:6px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px #0001}
+.toolrow{display:flex;gap:6px;align-items:center;overflow-x:auto}
+.tool{font-size:26px;padding:4px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;min-width:64px;background:#f6f0ea}
+.tool small{font-size:11px;font-weight:700}
+.tool.on{background:#ffd23f;box-shadow:inset 0 0 0 3px #ffd23f}
+#sizes{display:flex;gap:4px;margin-left:auto}
+#sizes button{width:40px;height:40px;border-radius:50%;background:#f6f0ea;font-size:18px}
+#sizes button.on{background:#ffd23f}
+#palette{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px}
+.sw{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0002}
+.sw.on{transform:scale(1.15);box-shadow:0 0 0 4px #2a2440}
+#tray{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px}
+.ti{flex:0 0 auto;width:64px;height:64px;border-radius:14px;background:#f6f0ea;padding:6px;touch-action:none}
+.ti img{width:100%;height:100%;pointer-events:none}
+.ti.wide{width:110px}
+.drag{position:fixed;pointer-events:none;z-index:50;width:90px;height:90px;transform:translate(-50%,-50%)}
+.drag img{width:100%;height:100%}
+#modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.card{background:#fff;border-radius:20px;padding:20px;max-width:440px;width:100%;font-size:17px;line-height:1.45}
+.card h3{margin:0 0 8px;color:#7c4dff}
+.mbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.mbtns button{padding:10px 18px;border-radius:12px;background:#eee;font-weight:700}
+.mbtns .yes{background:#00a37a;color:#fff}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#00a37a;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:120;box-shadow:0 4px 14px #0003}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;padding:8px 14px;border-radius:14px;font-weight:800;color:#00a37a;box-shadow:0 3px 10px #0002;z-index:4;white-space:nowrap;font-size:15px}
+</style>
+</head>
+<body>
+<div id="home">
+  <header class="hhead">
+    <div class="logo">👾 <span>My Little Monsters</span> <b>Coloring Book</b></div>
+    <div class="sub">Tap a picture to start coloring!</div>
+  </header>
+  <div id="grid"></div>
+  <footer class="foot">© Printidoo · For personal use only · <a href="#" id="howto">How to use</a></footer>
+</div>
+
+<div id="editor" hidden>
+  <div class="topbar">
+    <button id="back" class="ib" aria-label="Back">⬅️</button>
+    <div class="title" id="ptitle"></div>
+    <button id="undo" class="ib" aria-label="Undo">↩️</button>
+    <button id="redo" class="ib" aria-label="Redo">↪️</button>
+    <button id="clear" class="ib" aria-label="Start over">🗑️</button>
+    <button id="save" class="ib save" aria-label="Save">💾</button>
+  </div>
+  <div id="wrap"><div id="stage">
+    <canvas id="color" width="1080" height="1920"></canvas>
+    <canvas id="lines" width="1080" height="1920"></canvas>
+    <div id="stk"></div>
+  </div></div>
+  <div id="selbar" hidden>
+    <button data-a="smaller">➖</button><button data-a="bigger">➕</button>
+    <button data-a="rotl">⟲</button><button data-a="rotr">⟳</button>
+    <button data-a="front">⬆️</button><button data-a="del">❌</button>
+  </div>
+  <div class="tools">
+    <div class="toolrow">
+      <button class="tool on" data-t="fill">🪣<small>Fill</small></button>
+      <button class="tool" data-t="brush">🖍️<small>Draw</small></button>
+      <button class="tool" data-t="eraser">🧽<small>Erase</small></button>
+      <button class="tool" data-t="stickers">⭐<small>Stickers</small></button>
+      <div id="sizes"><button data-s="10">•</button><button data-s="24" class="on">●</button><button data-s="48">⬤</button></div>
+    </div>
+    <div id="palette"></div>
+    <div id="tray" hidden></div>
+  </div>
+</div>
+
+<div id="modal" hidden><div class="card"><div id="mtext"></div><div class="mbtns"><button id="mno">Cancel</button><button id="myes" class="yes">OK</button></div></div></div>
+<div id="toast" hidden></div>
+<script>const PAGES=[{"id": "00_build_monster", "title": "Build Your Monster!", "src": "pages/00_build_monster.png", "special": true}, {"id": "01_hello_monster", "title": "Hello Little Monster", "src": "pages/01_hello_monster.png", "special": false}, {"id": "02_monster_cupcake", "title": "Cupcake Monster", "src": "pages/02_monster_cupcake.png", "special": false}, {"id": "03_monster_friends", "title": "Monster Friends", "src": "pages/03_monster_friends.png", "special": false}, {"id": "04_bedtime_monster", "title": "Bedtime Monster", "src": "pages/04_bedtime_monster.png", "special": false}, {"id": "05_monster_bath", "title": "Bubble Bath", "src": "pages/05_monster_bath.png", "special": false}, {"id": "06_monster_balloon", "title": "Balloon Ride", "src": "pages/06_monster_balloon.png", "special": false}, {"id": "07_monster_garden", "title": "Garden Monster", "src": "pages/07_monster_garden.png", "special": false}, {"id": "08_monster_ice_cream", "title": "Ice Cream Day", "src": "pages/08_monster_ice_cream.png", "special": false}, {"id": "09_monster_school", "title": "Monster School", "src": "pages/09_monster_school.png", "special": false}, {"id": "10_monster_music", "title": "Monster Band", "src": "pages/10_monster_music.png", "special": false}, {"id": "11_monster_space", "title": "Space Monster", "src": "pages/11_monster_space.png", "special": false}, {"id": "12_monster_painter", "title": "Little Artist", "src": "pages/12_monster_painter.png", "special": false}, {"id": "13_monster_soccer", "title": "Soccer Star", "src": "pages/13_monster_soccer.png", "special": false}, {"id": "14_monster_rain", "title": "Rainy Day", "src": "pages/14_monster_rain.png", "special": false}, {"id": "15_monster_pizza", "title": "Pizza Party", "src": "pages/15_monster_pizza.png", "special": false}, {"id": "16_monster_birthday", "title": "Monster Birthday", "src": "pages/16_monster_birthday.png", "special": false}, {"id": "17_monster_book", "title": "Story Time", "src": "pages/17_monster_book.png", "special": false}, {"id": "18_monster_beach", "title": "Beach Day", "src": "pages/18_monster_beach.png", "special": false}, {"id": "19_monster_snow", "title": "Snow Monster", "src": "pages/19_monster_snow.png", "special": false}, {"id": "20_monster_pet", "title": "Monster and Pet", "src": "pages/20_monster_pet.png", "special": false}, {"id": "21_monster_cook", "title": "Monster Chef", "src": "pages/21_monster_cook.png", "special": false}, {"id": "22_monster_rainbow", "title": "Rainbow Monster", "src": "pages/22_monster_rainbow.png", "special": false}, {"id": "23_monster_tea", "title": "Tea Party", "src": "pages/23_monster_tea.png", "special": false}, {"id": "24_monster_bike", "title": "Bike Ride", "src": "pages/24_monster_bike.png", "special": false}, {"id": "25_monster_superhero", "title": "Super Monster", "src": "pages/25_monster_superhero.png", "special": false}, {"id": "26_monster_camping", "title": "Camping Night", "src": "pages/26_monster_camping.png", "special": false}, {"id": "27_monster_dance", "title": "Monster Dance", "src": "pages/27_monster_dance.png", "special": false}, {"id": "28_monster_fishing", "title": "Gone Fishing", "src": "pages/28_monster_fishing.png", "special": false}, {"id": "29_monster_kite", "title": "Flying Kite", "src": "pages/29_monster_kite.png", "special": false}, {"id": "30_monster_doctor", "title": "Doctor Monster", "src": "pages/30_monster_doctor.png", "special": false}, {"id": "31_monster_house", "title": "Monster House", "src": "pages/31_monster_house.png", "special": false}, {"id": "32_monster_candy", "title": "Candy Land", "src": "pages/32_monster_candy.png", "special": false}, {"id": "33_monster_garden_veg", "title": "Veggie Patch", "src": "pages/33_monster_garden_veg.png", "special": false}, {"id": "34_monster_skate", "title": "Skater Monster", "src": "pages/34_monster_skate.png", "special": false}, {"id": "35_monster_hug", "title": "Big Hug", "src": "pages/35_monster_hug.png", "special": false}, {"id": "36_monster_pirate", "title": "Pirate Monster", "src": "pages/36_monster_pirate.png", "special": false}, {"id": "37_monster_magic", "title": "Magic Monster", "src": "pages/37_monster_magic.png", "special": false}, {"id": "38_monster_train", "title": "Monster Train", "src": "pages/38_monster_train.png", "special": false}, {"id": "39_monster_jungle", "title": "Jungle Explorer", "src": "pages/39_monster_jungle.png", "special": false}, {"id": "40_monster_bubbles", "title": "Blowing Bubbles", "src": "pages/40_monster_bubbles.png", "special": false}, {"id": "41_monster_picnic", "title": "Picnic Time", "src": "pages/41_monster_picnic.png", "special": false}, {"id": "42_monster_robot", "title": "Monster and Robot", "src": "pages/42_monster_robot.png", "special": false}, {"id": "43_monster_swing", "title": "Swing High", "src": "pages/43_monster_swing.png", "special": false}, {"id": "44_monster_garden_bugs", "title": "Bug Friends", "src": "pages/44_monster_garden_bugs.png", "special": false}, {"id": "45_monster_cloud", "title": "Cloud Nap", "src": "pages/45_monster_cloud.png", "special": false}, {"id": "46_monster_drawing", "title": "Drawing Time", "src": "pages/46_monster_drawing.png", "special": false}, {"id": "47_monster_ocean", "title": "Under the Sea", "src": "pages/47_monster_ocean.png", "special": false}, {"id": "48_monster_volcano", "title": "Silly Volcano", "src": "pages/48_monster_volcano.png", "special": false}, {"id": "49_monster_shopping", "title": "Shopping Trip", "src": "pages/49_monster_shopping.png", "special": false}, {"id": "50_monster_mail", "title": "Monster Mail", "src": "pages/50_monster_mail.png", "special": false}, {"id": "51_monster_yoga", "title": "Monster Yoga", "src": "pages/51_monster_yoga.png", "special": false}, {"id": "52_monster_popcorn", "title": "Movie Night", "src": "pages/52_monster_popcorn.png", "special": false}, {"id": "53_monster_family", "title": "Monster Family", "src": "pages/53_monster_family.png", "special": false}, {"id": "54_monster_garden_tree", "title": "Treehouse", "src": "pages/54_monster_garden_tree.png", "special": false}, {"id": "55_monster_party", "title": "Monster Party", "src": "pages/55_monster_party.png", "special": false}, {"id": "56_monster_mirror", "title": "Silly Faces", "src": "pages/56_monster_mirror.png", "special": false}, {"id": "57_monster_goodnight", "title": "Goodnight Monsters", "src": "pages/57_monster_goodnight.png", "special": false}];</script>
+<script>// Build-your-monster parts (viewBox 0 0 100 100; w:2 => 200x60). Drawn by Printidoo.
+const S_ = (b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${b}</svg>`;
+const W_ = (b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60">${b}</svg>`;
+const eye = (cx, cy, r, iris = '#4caf50', look = 0) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#222" stroke-width="3"/><circle cx="${cx + look}" cy="${cy + r * 0.12}" r="${r * 0.55}" fill="${iris}"/><circle cx="${cx + look}" cy="${cy + r * 0.12}" r="${r * 0.3}" fill="#111"/><circle cx="${cx + look - r * 0.2}" cy="${cy - r * 0.12}" r="${r * 0.14}" fill="#fff"/>`;
+const STICKERS = [
+  { id: 'eyes-two', svg: W_(eye(70, 30, 26, '#42a5f5', 3) + eye(130, 30, 26, '#42a5f5', 3)), w: 2 },
+  { id: 'eye-one', svg: S_(eye(50, 50, 44, '#ab47bc')) },
+  { id: 'eyes-three', svg: W_(eye(40, 34, 20, '#66bb6a') + eye(100, 26, 24, '#66bb6a') + eye(160, 34, 20, '#66bb6a')), w: 2 },
+  { id: 'eyes-sleepy', svg: W_(`<path d="M46 30 Q70 50 94 30" stroke="#222" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M106 30 Q130 50 154 30" stroke="#222" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M50 36 l-6 8 M62 42 l-3 9 M78 42 l3 9 M110 36 l-6 8 M122 42 l-3 9 M138 42 l3 9" stroke="#222" stroke-width="3" stroke-linecap="round"/>`), w: 2 },
+  { id: 'eyes-stars', svg: W_(['70', '130'].map(x => `<polygon transform="translate(${x} 30)" points="0,-26 7,-9 25,-8 11,4 16,22 0,12 -16,22 -11,4 -25,-8 -7,-9" fill="#ffd23f" stroke="#222" stroke-width="3" stroke-linejoin="round"/>`).join('')), w: 2 },
+  { id: 'eyes-hearts', svg: W_(['70', '130'].map(x => `<path transform="translate(${x} 30) scale(1.9)" d="M0 12 C -15 2, -15 -11, -6 -11 C -2 -11, 0 -7, 0 -5 C 0 -7, 2 -11, 6 -11 C 15 -11, 15 2, 0 12 Z" fill="#ff3d7f" stroke="#222" stroke-width="1.6"/>`).join('')), w: 2 },
+  { id: 'mouth-smile', svg: W_(`<path d="M30 14 Q100 74 170 14 Q100 40 30 14 Z" fill="#7a1022" stroke="#222" stroke-width="4" stroke-linejoin="round"/><path d="M70 30 Q100 50 130 30 Q100 58 70 30 Z" fill="#ff6f91"/>`), w: 2 },
+  { id: 'mouth-fangs', svg: W_(`<path d="M30 12 Q100 70 170 12 Z" fill="#7a1022" stroke="#222" stroke-width="4" stroke-linejoin="round"/><path d="M60 20 L68 40 L76 24 Z M124 24 L132 40 L140 20 Z" fill="#fff" stroke="#222" stroke-width="2"/>`), w: 2 },
+  { id: 'mouth-tongue', svg: W_(`<path d="M40 14 Q100 60 160 14" stroke="#222" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M92 36 Q90 58 104 58 Q118 58 116 34 Z" fill="#ff6f91" stroke="#222" stroke-width="3"/><path d="M104 40 L104 52" stroke="#d9466b" stroke-width="2"/>`), w: 2 },
+  { id: 'mouth-teeth', svg: W_(`<rect x="36" y="8" width="128" height="44" rx="22" fill="#7a1022" stroke="#222" stroke-width="4"/><path d="M52 10 L148 10 L148 26 L52 26 Z" fill="#fff"/><path d="M68 10 L68 26 M84 10 L84 26 M100 10 L100 26 M116 10 L116 26 M132 10 L132 26" stroke="#222" stroke-width="2"/>`), w: 2 },
+  { id: 'mouth-wow', svg: S_(`<ellipse cx="50" cy="52" rx="26" ry="32" fill="#7a1022" stroke="#222" stroke-width="4"/><ellipse cx="50" cy="68" rx="14" ry="9" fill="#ff6f91"/>`) },
+  { id: 'horns', svg: W_(`<path d="M30 58 C 26 30, 34 10, 54 2 C 46 20, 52 40, 62 58 Z" fill="#fff3c4" stroke="#222" stroke-width="3" stroke-linejoin="round"/><path d="M170 58 C 174 30, 166 10, 146 2 C 154 20, 148 40, 138 58 Z" fill="#fff3c4" stroke="#222" stroke-width="3" stroke-linejoin="round"/>`), w: 2 },
+  { id: 'unicorn-horn', svg: S_(`<path d="M36 94 L50 6 L64 94 Z" fill="#ffd23f" stroke="#222" stroke-width="3" stroke-linejoin="round"/><path d="M40 76 L60 68 M42 58 L58 52 M45 40 L55 36" stroke="#ff5aa5" stroke-width="4"/>`) },
+  { id: 'antennae', svg: W_(`<path d="M80 58 Q60 30 50 10" stroke="#222" stroke-width="4" fill="none"/><path d="M120 58 Q140 30 150 10" stroke="#222" stroke-width="4" fill="none"/><circle cx="50" cy="10" r="9" fill="#ff5aa5" stroke="#222" stroke-width="3"/><circle cx="150" cy="10" r="9" fill="#ffd23f" stroke="#222" stroke-width="3"/>`), w: 2 },
+  { id: 'cat-ears', svg: W_(`<path d="M24 58 L40 4 L76 46 Z" fill="#9575cd" stroke="#222" stroke-width="3" stroke-linejoin="round"/><path d="M36 48 L42 20 L62 44 Z" fill="#ff9ad5"/><path d="M176 58 L160 4 L124 46 Z" fill="#9575cd" stroke="#222" stroke-width="3" stroke-linejoin="round"/><path d="M164 48 L158 20 L138 44 Z" fill="#ff9ad5"/>`), w: 2 },
+  { id: 'bat-wings', svg: W_(`<path d="M96 30 C 70 6, 30 0, 4 10 C 14 20, 10 30, 4 40 C 20 36, 30 44, 34 54 C 46 44, 60 46, 70 54 C 76 40, 86 36, 96 30 Z" fill="#7e57c2" stroke="#222" stroke-width="3" stroke-linejoin="round"/><path d="M104 30 C 130 6, 170 0, 196 10 C 186 20, 190 30, 196 40 C 180 36, 170 44, 166 54 C 154 44, 140 46, 130 54 C 124 40, 114 36, 104 30 Z" fill="#7e57c2" stroke="#222" stroke-width="3" stroke-linejoin="round"/>`), w: 2 },
+  { id: 'fairy-wings', svg: W_(`<path d="M98 30 C 70 -4, 20 0, 24 26 C 26 44, 60 46, 98 32 Z" fill="#b3e5fc" stroke="#222" stroke-width="3"/><path d="M98 34 C 70 40, 50 60, 70 58 C 86 56, 94 46, 98 36 Z" fill="#f8bbd0" stroke="#222" stroke-width="3"/><path d="M102 30 C 130 -4, 180 0, 176 26 C 174 44, 140 46, 102 32 Z" fill="#b3e5fc" stroke="#222" stroke-width="3"/><path d="M102 34 C 130 40, 150 60, 130 58 C 114 56, 106 46, 102 36 Z" fill="#f8bbd0" stroke="#222" stroke-width="3"/>`), w: 2 },
+  { id: 'arms', svg: W_(`<path d="M70 40 C 50 40, 30 30, 18 12" stroke="#222" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M70 40 C 50 40, 30 30, 18 12" stroke="#81c784" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M130 40 C 150 40, 170 30, 182 12" stroke="#222" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M130 40 C 150 40, 170 30, 182 12" stroke="#81c784" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="16" cy="10" r="9" fill="#81c784" stroke="#222" stroke-width="3"/><circle cx="184" cy="10" r="9" fill="#81c784" stroke="#222" stroke-width="3"/>`), w: 2 },
+  { id: 'tail', svg: S_(`<path d="M8 88 C 40 88, 60 70, 62 46 C 64 26, 80 18, 90 26 C 82 30, 78 40, 80 52 C 82 80, 50 98, 8 96 Z" fill="#4db6ac" stroke="#222" stroke-width="3"/><path d="M60 40 L70 30 L74 44 Z M66 64 L78 58 L76 72 Z" fill="#ffd23f" stroke="#222" stroke-width="2"/>`) },
+  { id: 'nose', svg: S_(`<ellipse cx="50" cy="52" rx="30" ry="24" fill="#ff7eb9" stroke="#222" stroke-width="4"/><ellipse cx="40" cy="54" rx="5" ry="7" fill="#7a1022"/><ellipse cx="60" cy="54" rx="5" ry="7" fill="#7a1022"/><ellipse cx="42" cy="40" rx="8" ry="4" fill="#fff9"/>`) },
+  { id: 'cheeks', svg: W_(`<ellipse cx="40" cy="30" rx="26" ry="16" fill="#ff8a80" opacity=".8"/><ellipse cx="160" cy="30" rx="26" ry="16" fill="#ff8a80" opacity=".8"/>`), w: 2 },
+  { id: 'spots', svg: S_(`<circle cx="26" cy="28" r="14" fill="#ffd23f" stroke="#222" stroke-width="2"/><circle cx="70" cy="22" r="10" fill="#ff5aa5" stroke="#222" stroke-width="2"/><circle cx="58" cy="62" r="18" fill="#29b6f6" stroke="#222" stroke-width="2"/><circle cx="20" cy="74" r="9" fill="#66bb6a" stroke="#222" stroke-width="2"/><circle cx="86" cy="84" r="8" fill="#ffd23f" stroke="#222" stroke-width="2"/>`) },
+  { id: 'party-hat', svg: S_(`<path d="M20 90 L50 10 L80 90 Z" fill="#29b6f6" stroke="#222" stroke-width="3" stroke-linejoin="round"/><path d="M32 60 L44 66 M56 66 L68 60 M40 38 L60 38 M28 80 L72 80" stroke="#ffd23f" stroke-width="5"/><circle cx="50" cy="10" r="9" fill="#ff5aa5" stroke="#222" stroke-width="2"/><rect x="14" y="86" width="72" height="8" rx="4" fill="#ff5aa5" stroke="#222" stroke-width="2"/>`) },
+  { id: 'crown', svg: S_(`<path d="M10 80 L14 30 L32 52 L50 18 L68 52 L86 30 L90 80 Z" fill="#ffc928" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="64" r="7" fill="#e91e63" stroke="#222" stroke-width="2"/><circle cx="28" cy="68" r="5" fill="#29b6f6"/><circle cx="72" cy="68" r="5" fill="#66bb6a"/>`) },
+  { id: 'bow-tie', svg: W_(`<path d="M100 30 L40 4 L40 56 Z" fill="#e53935" stroke="#222" stroke-width="3" stroke-linejoin="round"/><path d="M100 30 L160 4 L160 56 Z" fill="#e53935" stroke="#222" stroke-width="3" stroke-linejoin="round"/><rect x="88" y="18" width="24" height="24" rx="6" fill="#c62828" stroke="#222" stroke-width="3"/><circle cx="60" cy="22" r="4" fill="#fff"/><circle cx="140" cy="22" r="4" fill="#fff"/><circle cx="56" cy="40" r="4" fill="#fff"/><circle cx="144" cy="40" r="4" fill="#fff"/>`), w: 2 },
+  { id: 'top-hat', svg: S_(`<rect x="26" y="12" width="48" height="62" rx="4" fill="#333" stroke="#111" stroke-width="3"/><rect x="26" y="58" width="48" height="10" fill="#9b5cff"/><rect x="8" y="72" width="84" height="12" rx="6" fill="#333" stroke="#111" stroke-width="3"/>`) },
+];
+</script>
+<script>(() => {
+'use strict';
+const W = 1080, H = 1920;
+const $ = s => document.querySelector(s);
+const COLORS = ['#e53935','#ff7043','#ff9800','#ffca28','#ffee58','#d4e157','#66bb6a','#2e7d32','#26a69a','#4dd0e1','#42a5f5','#1565c0','#7e57c2','#ab47bc','#f06292','#ffcdd2','#a1887f','#6d4c41','#bdbdbd','#757575','#212121','#ffffff'];
+const stickerMap = {}; STICKERS.forEach(s => { s.url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.svg); stickerMap[s.id] = s; });
+
+// ---------- storage (IndexedDB) ----------
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('printidoo-monsters', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pages');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function dbGet(k) { try { const d = await db(); return await new Promise(res => { const q = d.transaction('pages').objectStore('pages').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function dbSet(k, v) { try { const d = await db(); d.transaction('pages', 'readwrite').objectStore('pages').put(v, k); } catch (e) {} }
+async function dbDel(k) { try { const d = await db(); d.transaction('pages', 'readwrite').objectStore('pages').delete(k); } catch (e) {} }
+
+// ---------- home ----------
+const grid = $('#grid');
+async function renderHome() {
+  grid.innerHTML = '';
+  for (const p of PAGES) {
+    const t = document.createElement('button');
+    t.className = 'tile' + (p.special ? ' special' : '');
+    const saved = await dbGet(p.id);
+    const img = new Image(); img.alt = p.title;
+    img.src = saved && saved.thumb ? saved.thumb : p.src;
+    t.appendChild(img);
+    t.insertAdjacentHTML('beforeend', `<div class="lbl">${p.special ? '✨ ' : ''}${p.title}</div>` + (saved && saved.thumb ? '<div class="done">⭐</div>' : ''));
+    t.onclick = () => openPage(p);
+    grid.appendChild(t);
+  }
+}
+
+// ---------- editor state ----------
+const cColor = $('#color'), cLines = $('#lines'), stage = $('#stage'), wrap = $('#wrap'), stk = $('#stk');
+const ctx = cColor.getContext('2d', { willReadFrequently: true });
+const lctx = cLines.getContext('2d');
+let page = null, lineMask = null, barrier = null, scale = 1, offX = 0, offY = 0;
+let tool = 'fill', color = COLORS[0], size = 24;
+let stickers = []; let selected = null; let undoStack = [], redoStack = [];
+let dirty = false, saveTimer = null;
+
+function layout() {
+  const r = wrap.getBoundingClientRect();
+  scale = Math.min((r.width - 16) / W, (r.height - 16) / H);
+  offX = (r.width - W * scale) / 2; offY = (r.height - H * scale) / 2;
+  stage.style.transform = `translate(${offX}px,${offY}px) scale(${scale})`;
+}
+window.addEventListener('resize', () => { if (page) layout(); });
+
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+
+async function openPage(p) {
+  page = p; $('#home').hidden = true; $('#editor').hidden = false; $('#ptitle').textContent = p.title;
+  layout();
+  undoStack = []; redoStack = []; selected = null; $('#selbar').hidden = true;
+  const img = await loadImg(p.src);
+  // lines layer
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  const t = tmp.getContext('2d'); t.fillStyle = '#fff'; t.fillRect(0, 0, W, H); t.drawImage(img, 0, 0, W, H);
+  const d = t.getImageData(0, 0, W, H).data;
+  lineMask = new Uint8Array(W * H);
+  const out = lctx.createImageData(W, H); const o = out.data;
+  for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+    if (d[j] < 128) { lineMask[i] = 1; o[j] = o[j + 1] = o[j + 2] = 20; o[j + 3] = 255; }
+  }
+  lctx.putImageData(out, 0, 0);
+  barrier = dilate(lineMask, 2);
+  // color layer
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  stickers = [];
+  const saved = await dbGet(p.id);
+  if (saved) {
+    if (saved.color) { try { const ci = await loadImg(saved.color); ctx.drawImage(ci, 0, 0); } catch (e) {} }
+    if (saved.stickers) stickers = saved.stickers;
+  }
+  renderStickers();
+  setTool(p.special ? 'stickers' : 'fill');
+  stk.querySelectorAll('.hint').forEach(h => h.remove());
+  if (p.special && !stickers.length) {
+    const h = document.createElement('div'); h.className = 'hint'; h.textContent = '👇 Drag eyes, mouths and horns onto your monster!';
+    wrap.appendChild(h); setTimeout(() => h.remove(), 5000);
+  }
+}
+
+function dilate(mask, r) {
+  const a = new Uint8Array(W * H), b = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) { const row = y * W; for (let x = 0; x < W; x++) { let v = 0; for (let k = -r; k <= r && !v; k++) { const xx = x + k; if (xx >= 0 && xx < W && mask[row + xx]) v = 1; } a[row + x] = v; } }
+  for (let y = 0; y < H; y++) { for (let x = 0; x < W; x++) { let v = 0; for (let k = -r; k <= r && !v; k++) { const yy = y + k; if (yy >= 0 && yy < H && a[yy * W + x]) v = 1; } b[y * W + x] = v; } }
+  return b;
+}
+
+// ---------- undo ----------
+function pushUndo(entry) { undoStack.push(entry); if (undoStack.length > 30) undoStack.shift(); redoStack = []; markDirty(); }
+function snapRect(x, y, w, h) { x = Math.max(0, x | 0); y = Math.max(0, y | 0); w = Math.min(W - x, Math.ceil(w)); h = Math.min(H - y, Math.ceil(h)); return { type: 'px', x, y, img: ctx.getImageData(x, y, Math.max(1, w), Math.max(1, h)) }; }
+function applyEntry(e) {
+  if (e.type === 'px') { const cur = ctx.getImageData(e.x, e.y, e.img.width, e.img.height); ctx.putImageData(e.img, e.x, e.y); return { type: 'px', x: e.x, y: e.y, img: cur }; }
+  if (e.type === 'st') { const cur = { type: 'st', list: JSON.parse(JSON.stringify(stickers)) }; stickers = e.list; deselect(); renderStickers(); return cur; }
+  if (e.type === 'all') { const cur = { type: 'all', img: ctx.getImageData(0, 0, W, H), list: JSON.parse(JSON.stringify(stickers)) }; ctx.putImageData(e.img, 0, 0); stickers = e.list; deselect(); renderStickers(); return cur; }
+}
+$('#undo').onclick = () => { const e = undoStack.pop(); if (e) { redoStack.push(applyEntry(e)); markDirty(); } };
+$('#redo').onclick = () => { const e = redoStack.pop(); if (e) { undoStack.push(applyEntry(e)); markDirty(); } };
+function stickerUndo() { pushUndo({ type: 'st', list: JSON.parse(JSON.stringify(stickers)) }); }
+
+// ---------- fill ----------
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function floodFill(px, py) {
+  px = px | 0; py = py | 0; if (px < 0 || py < 0 || px >= W || py >= H) return;
+  let start = py * W + px;
+  if (barrier[start]) { // find nearest open pixel
+    let best = -1;
+    for (let r = 1; r <= 8 && best < 0; r++) for (let dy = -r; dy <= r && best < 0; dy++) for (let dx = -r; dx <= r; dx++) {
+      const x = px + dx, y = py + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x; if (!barrier[i]) { best = i; break; }
+    }
+    if (best < 0) return; start = best;
+  }
+  const region = new Uint8Array(W * H); const stack = [start];
+  let minX = W, minY = H, maxX = 0, maxY = 0;
+  while (stack.length) {
+    const i = stack.pop(); if (region[i]) continue; const y = (i / W) | 0; let x = i - y * W;
+    let l = x; while (l > 0 && !barrier[y * W + l - 1] && !region[y * W + l - 1]) l--;
+    let r = x; while (r < W - 1 && !barrier[y * W + r + 1] && !region[y * W + r + 1]) r++;
+    if (l < minX) minX = l; if (r > maxX) maxX = r; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    for (let xx = l; xx <= r; xx++) {
+      const k = y * W + xx; region[k] = 1;
+      if (y > 0) { const u = k - W; if (!region[u] && !barrier[u] && (xx === l || region[u - 1] || barrier[u - 1])) stack.push(u); }
+      if (y < H - 1) { const dn = k + W; if (!region[dn] && !barrier[dn] && (xx === l || region[dn - 1] || barrier[dn - 1])) stack.push(dn); }
+    }
+  }
+  // grow 3px under the barrier halo (not across real lines)
+  const G = 3; minX = Math.max(0, minX - G); minY = Math.max(0, minY - G); maxX = Math.min(W - 1, maxX + G); maxY = Math.min(H - 1, maxY + G);
+  for (let g = 0; g < G; g++) {
+    const add = [];
+    for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
+      const i = y * W + x; if (region[i] || lineMask[i]) continue;
+      if ((x > 0 && region[i - 1]) || (x < W - 1 && region[i + 1]) || (y > 0 && region[i - W]) || (y < H - 1 && region[i + W])) add.push(i);
+    }
+    for (const i of add) region[i] = 1;
+  }
+  const w = maxX - minX + 1, h = maxY - minY + 1;
+  const before = ctx.getImageData(minX, minY, w, h); pushUndo({ type: 'px', x: minX, y: minY, img: before });
+  const img = ctx.getImageData(minX, minY, w, h); const d = img.data; const [R, Gc, B] = hexRgb(color);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (region[(y + minY) * W + x + minX]) { const j = (y * w + x) * 4; d[j] = R; d[j + 1] = Gc; d[j + 2] = B; d[j + 3] = 255; } }
+  ctx.putImageData(img, minX, minY);
+}
+
+// ---------- pointer on canvas ----------
+function toStage(e) { const r = wrap.getBoundingClientRect(); return { x: (e.clientX - r.left - offX) / scale, y: (e.clientY - r.top - offY) / scale }; }
+let drawing = null;
+cColor.addEventListener('pointerdown', e => {
+  e.preventDefault(); deselect();
+  const p = toStage(e);
+  if (tool === 'fill') { floodFill(p.x, p.y); return; }
+  if (tool === 'brush' || tool === 'eraser') {
+    cColor.setPointerCapture(e.pointerId);
+    drawing = { pts: [p], snap: ctx.getImageData(0, 0, W, H), minX: p.x, minY: p.y, maxX: p.x, maxY: p.y };
+    ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = size; ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color;
+    ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(p.x, p.y, size / 2, 0, Math.PI * 2); ctx.fill();
+  }
+});
+cColor.addEventListener('pointermove', e => {
+  if (!drawing) return; const p = toStage(e); const last = drawing.pts[drawing.pts.length - 1];
+  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); drawing.pts.push(p);
+  drawing.minX = Math.min(drawing.minX, p.x); drawing.minY = Math.min(drawing.minY, p.y); drawing.maxX = Math.max(drawing.maxX, p.x); drawing.maxY = Math.max(drawing.maxY, p.y);
+});
+function endDraw() {
+  if (!drawing) return; const m = size;
+  const x = Math.max(0, Math.floor(drawing.minX - m)), y = Math.max(0, Math.floor(drawing.minY - m));
+  const x2 = Math.min(W, Math.ceil(drawing.maxX + m)), y2 = Math.min(H, Math.ceil(drawing.maxY + m));
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d').putImageData(drawing.snap, 0, 0);
+  pushUndo({ type: 'px', x, y, img: tmp.getContext('2d').getImageData(x, y, x2 - x, y2 - y) });
+  drawing = null;
+}
+cColor.addEventListener('pointerup', endDraw); cColor.addEventListener('pointercancel', endDraw);
+
+// ---------- stickers ----------
+function renderStickers() {
+  stk.innerHTML = '';
+  stickers.forEach((s, idx) => {
+    const def = stickerMap[s.id]; if (!def) return;
+    const el = document.createElement('div'); el.className = 's' + (selected === idx ? ' sel' : '');
+    const w = s.size * (def.w || 1), h = s.size * (def.w ? 0.3 * def.w : 1);
+    Object.assign(el.style, { left: (s.x - w / 2) + 'px', top: (s.y - h / 2) + 'px', width: w + 'px', height: h + 'px', transform: `rotate(${s.rot || 0}deg)` });
+    el.innerHTML = `<img src="${def.url}" alt="">`;
+    el.addEventListener('pointerdown', ev => startMove(ev, idx));
+    stk.appendChild(el);
+  });
+}
+function select(idx) { selected = idx; $('#selbar').hidden = idx == null; renderStickers(); }
+function deselect() { if (selected != null) { selected = null; $('#selbar').hidden = true; renderStickers(); } }
+let moving = null;
+function startMove(ev, idx) {
+  ev.preventDefault(); ev.stopPropagation();
+  const p = toStage(ev); const s = stickers[idx];
+  moving = { idx, dx: p.x - s.x, dy: p.y - s.y, saved: JSON.parse(JSON.stringify(stickers)), moved: false, id: ev.pointerId };
+  if (selected !== idx) select(idx);
+}
+window.addEventListener('pointermove', ev => {
+  if (!moving || ev.pointerId !== moving.id) return; const p = toStage(ev); const s = stickers[moving.idx];
+  s.x = Math.max(0, Math.min(W, p.x - moving.dx)); s.y = Math.max(0, Math.min(H, p.y - moving.dy)); moving.moved = true;
+  const el = stk.children[moving.idx]; const def = stickerMap[s.id]; const w = s.size * (def.w || 1), h = s.size * (def.w ? 0.3 * def.w : 1);
+  el.style.left = (s.x - w / 2) + 'px'; el.style.top = (s.y - h / 2) + 'px';
+});
+window.addEventListener('pointerup', ev => { if (moving && ev.pointerId === moving.id) { if (moving.moved) pushUndo({ type: 'st', list: moving.saved }); moving = null; } });
+$('#selbar').addEventListener('click', e => {
+  const a = e.target.closest('button')?.dataset.a; if (a == null || selected == null) return;
+  stickerUndo(); const s = stickers[selected];
+  if (a === 'bigger') s.size = Math.min(900, s.size * 1.2);
+  if (a === 'smaller') s.size = Math.max(40, s.size / 1.2);
+  if (a === 'rotl') s.rot = (s.rot || 0) - 15;
+  if (a === 'rotr') s.rot = (s.rot || 0) + 15;
+  if (a === 'front') { stickers.push(stickers.splice(selected, 1)[0]); selected = stickers.length - 1; }
+  if (a === 'del') { stickers.splice(selected, 1); selected = null; $('#selbar').hidden = true; }
+  renderStickers();
+});
+// tray: tap to add, or drag onto the picture
+const tray = $('#tray');
+STICKERS.forEach(def => {
+  const b = document.createElement('div'); b.className = 'ti' + (def.w ? ' wide' : ''); b.innerHTML = `<img src="${def.url}" alt="">`;
+  let ghost = null, startPt = null;
+  b.addEventListener('pointerdown', ev => { ev.preventDefault(); startPt = { x: ev.clientX, y: ev.clientY }; b.setPointerCapture(ev.pointerId); });
+  b.addEventListener('pointermove', ev => {
+    if (!startPt) return;
+    if (!ghost && Math.hypot(ev.clientX - startPt.x, ev.clientY - startPt.y) > 8) { ghost = document.createElement('div'); ghost.className = 'drag'; ghost.innerHTML = `<img src="${def.url}">`; if (def.w) ghost.style.width = '160px'; document.body.appendChild(ghost); }
+    if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; }
+  });
+  const finish = (ev, cancel) => {
+    if (!startPt) return;
+    if (ghost) {
+      ghost.remove(); ghost = null;
+      const r = wrap.getBoundingClientRect();
+      if (!cancel && ev.clientY < r.bottom && ev.clientY > r.top) { const p = toStage(ev); addSticker(def.id, p.x, p.y); }
+    } else if (!cancel) addSticker(def.id, W / 2 + (Math.random() - .5) * 200, H / 2 + (Math.random() - .5) * 200);
+    startPt = null;
+  };
+  b.addEventListener('pointerup', ev => finish(ev, false)); b.addEventListener('pointercancel', ev => finish(ev, true));
+  tray.appendChild(b);
+});
+function addSticker(id, x, y) { stickerUndo(); stickers.push({ id, x: Math.max(0, Math.min(W, x)), y: Math.max(0, Math.min(H, y)), size: stickerMap[id].w ? 220 : 160, rot: 0 }); select(stickers.length - 1); }
+
+// ---------- tools ----------
+function setTool(t) {
+  tool = t; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#palette').hidden = t === 'stickers' || t === 'eraser'; tray.hidden = t !== 'stickers';
+  $('#sizes').style.visibility = (t === 'brush' || t === 'eraser') ? 'visible' : 'hidden';
+}
+document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.t));
+document.querySelectorAll('#sizes button').forEach(b => b.onclick = () => { size = +b.dataset.s; document.querySelectorAll('#sizes button').forEach(x => x.classList.toggle('on', x === b)); });
+const pal = $('#palette');
+COLORS.forEach((c, i) => { const s = document.createElement('button'); s.className = 'sw' + (i === 0 ? ' on' : ''); s.style.background = c; s.onclick = () => { color = c; pal.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === s)); if (tool !== 'brush') setTool('fill'); }; pal.appendChild(s); });
+
+// ---------- save / autosave ----------
+function markDirty() { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(persist, 800); }
+async function persist() {
+  if (!page || !dirty) return; dirty = false;
+  const full = await composite(); const th = document.createElement('canvas'); th.width = 270; th.height = 480; th.getContext('2d').drawImage(full, 0, 0, 270, 480);
+  await dbSet(page.id, { color: cColor.toDataURL('image/png'), stickers, thumb: th.toDataURL('image/jpeg', .8) });
+}
+async function composite() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.drawImage(cColor, 0, 0); x.drawImage(cLines, 0, 0);
+  for (const s of stickers) {
+    const def = stickerMap[s.id]; if (!def) continue; const img = await loadImg(def.url);
+    const w = s.size * (def.w || 1), h = s.size * (def.w ? 0.3 * def.w : 1);
+    x.save(); x.translate(s.x, s.y); x.rotate((s.rot || 0) * Math.PI / 180); x.drawImage(img, -w / 2, -h / 2, w, h); x.restore();
+  }
+  x.font = 'bold 26px sans-serif'; x.fillStyle = '#00000055'; x.textAlign = 'right'; x.fillText('Printidoo', W - 24, H - 22);
+  return c;
+}
+$('#save').onclick = async () => {
+  deselect(); dirty = true; await persist();
+  const c = await composite();
+  c.toBlob(async blob => {
+    const name = `my-monsters-${page.id}.png`;
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My Little Monsters coloring' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    toast('Saved! 🎉');
+  }, 'image/png');
+};
+$('#back').onclick = async () => { deselect(); await persist(); page = null; $('#editor').hidden = true; $('#home').hidden = false; renderHome(); };
+$('#clear').onclick = () => confirmBox('<h3>Start over?</h3>This clears all colors and stickers on this picture.', () => {
+  pushUndo({ type: 'all', img: ctx.getImageData(0, 0, W, H), list: JSON.parse(JSON.stringify(stickers)) });
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); stickers = []; deselect(); renderStickers();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+function confirmBox(html, yes, okOnly) {
+  $('#mtext').innerHTML = html; $('#modal').hidden = false; $('#mno').hidden = !!okOnly;
+  $('#myes').onclick = () => { $('#modal').hidden = true; yes && yes(); }; $('#mno').onclick = () => { $('#modal').hidden = true; };
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 1800); }
+$('#howto').onclick = e => { e.preventDefault(); confirmBox(`<h3>How to use 🎨</h3>🪣 <b>Fill</b>: pick a color, tap an area.<br>🖍️ <b>Draw</b>: color freely with your finger.<br>🧽 <b>Erase</b>: rub out colors.<br>⭐ <b>Stickers</b>: drag eyes, mouths, horns and wings onto your picture. Tap a sticker to make it bigger, smaller, turn it or remove it.<br>↩️ Undo · 💾 Save to your photos.<br><br><b>Tip:</b> on iPhone/iPad tap Share ⬆️ then "Add to Home Screen" to keep the book like an app. It also works offline.`, null, true); };
+
+renderHome();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

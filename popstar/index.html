@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Printidoo Pop Star Girls Coloring</title>
+<meta name="theme-color" content="#e91e8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pop Star Coloring">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;height:100%;font-family:"Trebuchet MS",system-ui,-apple-system,sans-serif;background:#fff4fb;color:#3a1a35;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+[hidden]{display:none!important}
+#home{min-height:100%;padding:env(safe-area-inset-top) 12px 20px;background:radial-gradient(circle at 20% 0,#ffe0f1,transparent 50%),radial-gradient(circle at 90% 10%,#efe3ff,transparent 40%),#fff4fb}
+.hhead{text-align:center;padding:18px 8px 10px}
+.logo{font-size:clamp(24px,6vw,40px);color:#e91e8c;font-weight:900;letter-spacing:.5px}
+.logo span{color:#6a1b9a}.logo b{color:#e91e8c}
+.sub{font-size:clamp(15px,3.6vw,20px);color:#7a5a3a;margin-top:4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:1100px;margin:10px auto}
+.tile{position:relative;background:#fff;border-radius:18px;box-shadow:0 4px 12px #0002;overflow:hidden;aspect-ratio:9/16;border:4px solid #fff}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tile .lbl{position:absolute;left:0;right:0;bottom:0;background:#e91e8cee;color:#fff;font-size:14px;font-weight:700;padding:6px 4px;text-align:center}
+.tile.special{border-color:#ffd23f}.tile.special .lbl{background:#6a1b9a}
+.tile .done{position:absolute;top:6px;right:6px;font-size:22px}
+.foot{text-align:center;font-size:13px;color:#9a7a5a;margin-top:18px}.foot a{color:#e91e8c}
+#editor{position:fixed;inset:0;display:flex;flex-direction:column;background:#ffe0f1;padding-top:env(safe-area-inset-top)}
+.topbar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#e91e8c;color:#fff}
+.topbar .title{flex:1;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.ib{font-size:24px;width:46px;height:46px;border-radius:12px;background:#ffffff22}
+.ib:active{transform:scale(.92)}.ib.save{background:#6a1b9a}
+#wrap{flex:1;position:relative;overflow:hidden;touch-action:none}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;background:#fff;box-shadow:0 6px 24px #0003}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#lines{pointer-events:none}
+#stk{position:absolute;inset:0;pointer-events:none}
+.s{pointer-events:auto;position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:center}
+.s img{width:100%;height:100%;pointer-events:none;display:block}
+.s.sel{outline:6px dashed #6a1b9a;outline-offset:6px;border-radius:8px}
+#selbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));display:flex;gap:6px;background:#fff;padding:6px;border-radius:16px;box-shadow:0 4px 14px #0003;z-index:5}
+#selbar button{font-size:22px;width:44px;height:44px;border-radius:10px;background:#f3f3f3}
+.tools{background:#fff;padding:6px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px #0001}
+.toolrow{display:flex;gap:6px;align-items:center;overflow-x:auto}
+.tool{font-size:26px;padding:4px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;min-width:64px;background:#f6f0ea}
+.tool small{font-size:11px;font-weight:700}
+.tool.on{background:#ffd23f;box-shadow:inset 0 0 0 3px #ffd23f}
+#sizes{display:flex;gap:4px;margin-left:auto}
+#sizes button{width:40px;height:40px;border-radius:50%;background:#f6f0ea;font-size:18px}
+#sizes button.on{background:#ffd23f}
+#palette{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px}
+.sw{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0002}
+.sw.on{transform:scale(1.15);box-shadow:0 0 0 4px #3a1a35}
+#tray{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px}
+.ti{flex:0 0 auto;width:64px;height:64px;border-radius:14px;background:#f6f0ea;padding:6px;touch-action:none}
+.ti img{width:100%;height:100%;pointer-events:none}
+.ti.wide{width:110px}
+.drag{position:fixed;pointer-events:none;z-index:50;width:90px;height:90px;transform:translate(-50%,-50%)}
+.drag img{width:100%;height:100%}
+#modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.card{background:#fff;border-radius:20px;padding:20px;max-width:440px;width:100%;font-size:17px;line-height:1.45}
+.card h3{margin:0 0 8px;color:#e91e8c}
+.mbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.mbtns button{padding:10px 18px;border-radius:12px;background:#eee;font-weight:700}
+.mbtns .yes{background:#6a1b9a;color:#fff}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#6a1b9a;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:120;box-shadow:0 4px 14px #0003}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;padding:8px 14px;border-radius:14px;font-weight:800;color:#6a1b9a;box-shadow:0 3px 10px #0002;z-index:4;white-space:nowrap;font-size:15px}
+</style>
+</head>
+<body>
+<div id="home">
+  <header class="hhead">
+    <div class="logo">🎤 <span>My Pop Star</span> <b>Coloring Book</b></div>
+    <div class="sub">Tap a picture to start coloring!</div>
+  </header>
+  <div id="grid"></div>
+  <footer class="foot">© Printidoo · For personal use only · <a href="#" id="howto">How to use</a></footer>
+</div>
+
+<div id="editor" hidden>
+  <div class="topbar">
+    <button id="back" class="ib" aria-label="Back">⬅️</button>
+    <div class="title" id="ptitle"></div>
+    <button id="undo" class="ib" aria-label="Undo">↩️</button>
+    <button id="redo" class="ib" aria-label="Redo">↪️</button>
+    <button id="clear" class="ib" aria-label="Start over">🗑️</button>
+    <button id="save" class="ib save" aria-label="Save">💾</button>
+  </div>
+  <div id="wrap"><div id="stage">
+    <canvas id="color" width="1080" height="1920"></canvas>
+    <canvas id="lines" width="1080" height="1920"></canvas>
+    <div id="stk"></div>
+  </div></div>
+  <div id="selbar" hidden>
+    <button data-a="smaller">➖</button><button data-a="bigger">➕</button>
+    <button data-a="rotl">⟲</button><button data-a="rotr">⟳</button>
+    <button data-a="front">⬆️</button><button data-a="del">❌</button>
+  </div>
+  <div class="tools">
+    <div class="toolrow">
+      <button class="tool on" data-t="fill">🪣<small>Fill</small></button>
+      <button class="tool" data-t="brush">🖍️<small>Draw</small></button>
+      <button class="tool" data-t="eraser">🧽<small>Erase</small></button>
+      <button class="tool" data-t="stickers">⭐<small>Stickers</small></button>
+      <div id="sizes"><button data-s="10">•</button><button data-s="24" class="on">●</button><button data-s="48">⬤</button></div>
+    </div>
+    <div id="palette"></div>
+    <div id="tray" hidden></div>
+  </div>
+</div>
+
+<div id="modal" hidden><div class="card"><div id="mtext"></div><div class="mbtns"><button id="mno">Cancel</button><button id="myes" class="yes">OK</button></div></div></div>
+<div id="toast" hidden></div>
+<script>const PAGES=[{"id": "00_dress_up_star", "title": "Dress Up the Pop Star!", "src": "pages/00_dress_up_star.png", "special": true}, {"id": "01_singing_star", "title": "Superstar Singer", "src": "pages/01_singing_star.png", "special": false}, {"id": "02_girl_band", "title": "Girl Band", "src": "pages/02_girl_band.png", "special": false}, {"id": "03_dance_moves", "title": "Dance Moves", "src": "pages/03_dance_moves.png", "special": false}, {"id": "04_guitar_star", "title": "Guitar Star", "src": "pages/04_guitar_star.png", "special": false}, {"id": "05_drummer", "title": "Rocking Drummer", "src": "pages/05_drummer.png", "special": false}, {"id": "06_keyboard", "title": "Keyboard Magic", "src": "pages/06_keyboard.png", "special": false}, {"id": "07_microphone", "title": "Golden Microphone", "src": "pages/07_microphone.png", "special": false}, {"id": "08_headphones", "title": "Cool Headphones", "src": "pages/08_headphones.png", "special": false}, {"id": "09_stage_lights", "title": "Lights On!", "src": "pages/09_stage_lights.png", "special": false}, {"id": "10_tour_bus", "title": "Tour Bus", "src": "pages/10_tour_bus.png", "special": false}, {"id": "11_dressing_room", "title": "Dressing Room", "src": "pages/11_dressing_room.png", "special": false}, {"id": "12_fan_sign", "title": "I Love Music", "src": "pages/12_fan_sign.png", "special": false}, {"id": "13_magic_mic", "title": "Magic Song", "src": "pages/13_magic_mic.png", "special": false}, {"id": "14_star_crown", "title": "Pop Star Crown", "src": "pages/14_star_crown.png", "special": false}, {"id": "15_unicorn_star", "title": "Unicorn Singer", "src": "pages/15_unicorn_star.png", "special": false}, {"id": "16_kitty_band", "title": "Kitty Band", "src": "pages/16_kitty_band.png", "special": false}, {"id": "17_bunny_dj", "title": "DJ Bunny", "src": "pages/17_bunny_dj.png", "special": false}, {"id": "18_puppy_singer", "title": "Puppy Pop Star", "src": "pages/18_puppy_singer.png", "special": false}, {"id": "19_panda_dance", "title": "Dancing Panda", "src": "pages/19_panda_dance.png", "special": false}, {"id": "20_concert_crowd", "title": "Big Concert", "src": "pages/20_concert_crowd.png", "special": false}, {"id": "21_karaoke", "title": "Karaoke Night", "src": "pages/21_karaoke.png", "special": false}, {"id": "22_music_notes", "title": "Music Notes", "src": "pages/22_music_notes.png", "special": false}, {"id": "23_hair_style", "title": "Star Hairstyle", "src": "pages/23_hair_style.png", "special": false}, {"id": "24_outfit", "title": "Sparkly Outfit", "src": "pages/24_outfit.png", "special": false}, {"id": "25_shoes", "title": "Star Boots", "src": "pages/25_shoes.png", "special": false}, {"id": "26_sunglasses", "title": "Cool Sunglasses", "src": "pages/26_sunglasses.png", "special": false}, {"id": "27_autograph", "title": "Signing Autographs", "src": "pages/27_autograph.png", "special": false}, {"id": "28_trophy", "title": "Best Song Award", "src": "pages/28_trophy.png", "special": false}, {"id": "29_rainbow_stage", "title": "Rainbow Stage", "src": "pages/29_rainbow_stage.png", "special": false}, {"id": "30_space_concert", "title": "Concert in Space", "src": "pages/30_space_concert.png", "special": false}, {"id": "31_underwater", "title": "Mermaid Song", "src": "pages/31_underwater.png", "special": false}, {"id": "32_fairy_singer", "title": "Fairy Melody", "src": "pages/32_fairy_singer.png", "special": false}, {"id": "33_ballet", "title": "Ballerina Star", "src": "pages/33_ballet.png", "special": false}, {"id": "34_violin", "title": "Little Violinist", "src": "pages/34_violin.png", "special": false}, {"id": "35_trumpet", "title": "Trumpet Fun", "src": "pages/35_trumpet.png", "special": false}, {"id": "36_tambourine", "title": "Tambourine Dance", "src": "pages/36_tambourine.png", "special": false}, {"id": "37_music_box", "title": "Music Box", "src": "pages/37_music_box.png", "special": false}, {"id": "38_radio", "title": "Retro Radio", "src": "pages/38_radio.png", "special": false}, {"id": "39_cake_party", "title": "Party Cake", "src": "pages/39_cake_party.png", "special": false}, {"id": "40_photo_shoot", "title": "Photo Shoot", "src": "pages/40_photo_shoot.png", "special": false}, {"id": "41_video_star", "title": "Music Video", "src": "pages/41_video_star.png", "special": false}, {"id": "42_best_friends", "title": "Best Friends", "src": "pages/42_best_friends.png", "special": false}, {"id": "43_little_fan", "title": "Little Fan", "src": "pages/43_little_fan.png", "special": false}, {"id": "44_poster", "title": "Concert Poster", "src": "pages/44_poster.png", "special": false}, {"id": "45_backpack", "title": "Star Backpack", "src": "pages/45_backpack.png", "special": false}, {"id": "46_hearts_stars", "title": "Hearts and Stars", "src": "pages/46_hearts_stars.png", "special": false}, {"id": "47_dance_class", "title": "Dance Class", "src": "pages/47_dance_class.png", "special": false}, {"id": "48_rehearsal", "title": "Practice Time", "src": "pages/48_rehearsal.png", "special": false}, {"id": "49_cheer", "title": "Cheer Star", "src": "pages/49_cheer.png", "special": false}, {"id": "50_balloon", "title": "Balloon Show", "src": "pages/50_balloon.png", "special": false}, {"id": "51_limousine", "title": "Star Car", "src": "pages/51_limousine.png", "special": false}, {"id": "52_fireworks", "title": "Fireworks Finale", "src": "pages/52_fireworks.png", "special": false}, {"id": "53_flower_crown", "title": "Flower Crown Singer", "src": "pages/53_flower_crown.png", "special": false}, {"id": "54_skateboard", "title": "Skater Pop Star", "src": "pages/54_skateboard.png", "special": false}, {"id": "55_teddy_mic", "title": "Teddy Sings", "src": "pages/55_teddy_mic.png", "special": false}, {"id": "56_star_mirror", "title": "Mirror Mirror", "src": "pages/56_star_mirror.png", "special": false}, {"id": "57_goodnight", "title": "Sweet Dreams Song", "src": "pages/57_goodnight.png", "special": false}];</script>
+<script>// Pop Star dress-up stickers (viewBox 0 0 100 100; w:2 => 200x60). Drawn by Printidoo.
+const S_ = (b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${b}</svg>`;
+const W_ = (b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60">${b}</svg>`;
+const star5 = (cx, cy, r, f, s = '#00000033') => { let p = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; p += `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)} `; } return `<polygon points="${p}" fill="${f}" stroke="${s}" stroke-width="2" stroke-linejoin="round"/>`; };
+const heart = (cx, cy, s, f) => `<path transform="translate(${cx} ${cy}) scale(${s})" d="M0 14 C -16 2, -16 -12, -6 -12 C -2 -12, 0 -8, 0 -6 C 0 -8, 2 -12, 6 -12 C 16 -12, 16 2, 0 14 Z" fill="${f}" stroke="#00000033" stroke-width="${1.5 / s}"/>`;
+const bow = (c, d) => S_(`<path d="M50 50 C 22 22, 4 34, 8 56 C 12 76, 38 62, 50 50 Z M50 50 C 78 22, 96 34, 92 56 C 88 76, 62 62, 50 50 Z" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M45 54 L36 88 L46 82 L50 92 L55 54 Z" fill="${d}"/><circle cx="50" cy="50" r="9" fill="${c}" stroke="${d}" stroke-width="3"/>`);
+const glasses = (lens, frame) => W_(`<path d="M40 22 L4 14" stroke="${frame}" stroke-width="5" stroke-linecap="round"/><path d="M160 22 L196 14" stroke="${frame}" stroke-width="5" stroke-linecap="round"/><path d="M82 24 Q100 14 118 24" stroke="${frame}" stroke-width="6" fill="none"/>${lens}`);
+const STICKERS = [
+  { id: 'crown', svg: S_(`<path d="M10 78 L14 30 L32 52 L50 18 L68 52 L86 30 L90 78 Z" fill="#ffc928" stroke="#b8860b" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="74" width="80" height="12" rx="3" fill="#f2b31b" stroke="#b8860b" stroke-width="3"/><circle cx="50" cy="62" r="7" fill="#e91e63"/><circle cx="28" cy="66" r="5" fill="#29b6f6"/><circle cx="72" cy="66" r="5" fill="#66bb6a"/><circle cx="14" cy="30" r="5" fill="#ffc928" stroke="#b8860b" stroke-width="2"/><circle cx="50" cy="18" r="5" fill="#ffc928" stroke="#b8860b" stroke-width="2"/><circle cx="86" cy="30" r="5" fill="#ffc928" stroke="#b8860b" stroke-width="2"/>`) },
+  { id: 'tiara', svg: W_(`<path d="M10 52 Q100 30 190 52" stroke="#c0c6d6" stroke-width="8" fill="none"/><path d="M40 44 L52 22 L64 40 L82 10 L100 34 L118 10 L136 40 L148 22 L160 44" fill="none" stroke="#c0c6d6" stroke-width="6" stroke-linejoin="round"/>${heart(100, 30, 0.9, '#ff4fa3')}<circle cx="82" cy="12" r="5" fill="#8fd3ff"/><circle cx="118" cy="12" r="5" fill="#8fd3ff"/><circle cx="52" cy="22" r="4" fill="#ff9ad5"/><circle cx="148" cy="22" r="4" fill="#ff9ad5"/>`), w: 2 },
+  { id: 'bow-pink', svg: bow('#ff5aa5', '#b3135f') },
+  { id: 'bow-purple', svg: bow('#9b5cff', '#5a22b5') },
+  { id: 'star-clip', svg: S_(star5(50, 52, 44, '#ffd23f', '#c99400') + `<circle cx="40" cy="44" r="5" fill="#fff8"/>`) },
+  { id: 'heart-glasses', svg: glasses(heart(62, 30, 2.1, '#ff3d7f') + heart(138, 30, 2.1, '#ff3d7f'), '#c2185b'), w: 2 },
+  { id: 'star-glasses', svg: glasses(star5(60, 30, 28, '#ffd23f', '#a46f00') + star5(140, 30, 28, '#ffd23f', '#a46f00'), '#7b1fa2'), w: 2 },
+  { id: 'cool-shades', svg: glasses(`<rect x="34" y="16" width="52" height="30" rx="12" fill="#222"/><rect x="114" y="16" width="52" height="30" rx="12" fill="#222"/><path d="M42 24 L58 22" stroke="#fff8" stroke-width="4" stroke-linecap="round"/><path d="M122 24 L138 22" stroke="#fff8" stroke-width="4" stroke-linecap="round"/>`, '#222'), w: 2 },
+  { id: 'headphones', svg: S_(`<path d="M16 62 C 16 20, 84 20, 84 62" stroke="#5e35b1" stroke-width="9" fill="none"/><rect x="6" y="54" width="22" height="34" rx="10" fill="#ff4fa3" stroke="#5e35b1" stroke-width="4"/><rect x="72" y="54" width="22" height="34" rx="10" fill="#ff4fa3" stroke="#5e35b1" stroke-width="4"/>`) },
+  { id: 'microphone', svg: S_(`<rect x="44" y="44" width="12" height="50" rx="5" fill="#333" stroke="#111" stroke-width="2" transform="rotate(20 50 50)"/><circle cx="40" cy="28" r="22" fill="#c9ced8" stroke="#6b7280" stroke-width="3"/><path d="M24 22 L56 22 M22 30 L58 30 M26 38 L54 38" stroke="#8a919e" stroke-width="2"/><rect x="28" y="46" width="24" height="8" rx="3" fill="#ff4fa3" transform="rotate(20 40 50)"/>`) },
+  { id: 'guitar', svg: S_(`<rect x="52" y="4" width="10" height="56" rx="3" fill="#8d5524" transform="rotate(30 57 32)"/><rect x="62" y="0" width="16" height="14" rx="3" fill="#5d3a1a" transform="rotate(30 70 7)"/><path d="M28 46 C 14 44, 6 58, 14 68 C 4 78, 12 96, 30 94 C 44 92, 46 80, 52 76 C 60 70, 56 52, 44 52 C 38 52, 36 46, 28 46 Z" fill="#ff5aa5" stroke="#9c1452" stroke-width="3"/><circle cx="34" cy="70" r="7" fill="#5d3a1a"/><path d="M22 84 L40 60" stroke="#fff" stroke-width="1.5"/>`) },
+  { id: 'tutu', svg: W_(`<rect x="60" y="4" width="80" height="12" rx="5" fill="#ff5aa5" stroke="#b3135f" stroke-width="2"/><path d="M60 14 L20 54 Q40 46 50 56 Q62 44 74 56 Q86 44 100 56 Q114 44 126 56 Q138 44 150 56 Q160 46 180 54 L140 14 Z" fill="#ffb3d9" stroke="#e05a9c" stroke-width="3" stroke-linejoin="round"/><path d="M80 18 L60 50 M100 18 L100 52 M120 18 L140 50" stroke="#ff8cc6" stroke-width="2"/>${star5(100, 10, 6, '#ffd23f')}`), w: 2 },
+  { id: 'star-dress', svg: S_(`<path d="M36 10 L64 10 L66 34 L90 92 L10 92 L34 34 Z" fill="#7c4dff" stroke="#4527a0" stroke-width="3" stroke-linejoin="round"/><path d="M30 10 L36 10 L34 30 Z M70 10 L64 10 L66 30 Z" fill="#7c4dff"/><rect x="32" y="32" width="36" height="7" rx="3" fill="#ffd23f"/>${star5(50, 64, 12, '#ffd23f', '#c99400')}${star5(28, 82, 6, '#fff')}${star5(72, 80, 6, '#fff')}${star5(50, 20, 5, '#fff')}`) },
+  { id: 'jacket', svg: S_(`<path d="M30 10 L50 24 L70 10 L92 22 L96 64 L80 66 L78 92 L22 92 L20 66 L4 64 L8 22 Z" fill="#26c6da" stroke="#00838f" stroke-width="3" stroke-linejoin="round"/><path d="M50 24 L50 92" stroke="#00838f" stroke-width="3"/><path d="M30 10 L42 40 L50 24 M70 10 L58 40 L50 24" fill="#80deea" stroke="#00838f" stroke-width="2"/>${star5(34, 66, 7, '#ffd23f')}${star5(66, 66, 7, '#ff5aa5')}`) },
+  { id: 'boots', svg: S_(`<path d="M12 10 L34 10 L34 70 L48 76 Q52 92 40 92 L12 92 Z" fill="#ff4fa3" stroke="#9c1452" stroke-width="3" stroke-linejoin="round"/><path d="M56 10 L78 10 L78 70 L92 76 Q96 92 84 92 L56 92 Z" fill="#ff4fa3" stroke="#9c1452" stroke-width="3" stroke-linejoin="round"/>${star5(23, 34, 7, '#ffd23f')}${star5(67, 34, 7, '#ffd23f')}<rect x="10" y="8" width="26" height="8" rx="3" fill="#fff"/><rect x="54" y="8" width="26" height="8" rx="3" fill="#fff"/>`) },
+  { id: 'sneakers', svg: W_(`<path d="M10 52 L10 26 Q30 20 44 32 L80 40 Q92 44 92 52 Z" fill="#fff" stroke="#5e35b1" stroke-width="3"/><path d="M10 52 L92 52 L92 56 L10 56 Z" fill="#5e35b1"/><path d="M108 52 L108 26 Q128 20 142 32 L178 40 Q190 44 190 52 Z" fill="#fff" stroke="#5e35b1" stroke-width="3"/><path d="M108 52 L190 52 L190 56 L108 56 Z" fill="#5e35b1"/>${star5(34, 40, 7, '#ff4fa3')}${star5(132, 40, 7, '#ff4fa3')}`), w: 2 },
+  { id: 'necklace', svg: W_(`<path d="M10 6 Q100 70 190 6" stroke="#f2b31b" stroke-width="4" fill="none"/>${[[34, 22], [62, 34], [100, 40], [138, 34], [166, 22]].map(([x, y], i) => i === 2 ? heart(x, y + 6, 1.2, '#ff3d7f') : `<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#c9ced8" stroke-width="2"/>`).join('')}`), w: 2 },
+  { id: 'handbag', svg: S_(`<path d="M30 40 C 30 10, 70 10, 70 40" stroke="#9c1452" stroke-width="6" fill="none"/><path d="M14 40 L86 40 L80 90 L20 90 Z" fill="#ff7eb9" stroke="#9c1452" stroke-width="3" stroke-linejoin="round"/>${heart(50, 64, 1.3, '#fff')}`) },
+  { id: 'star-wand', svg: S_(`<rect x="46" y="44" width="8" height="52" rx="4" fill="#ff5aa5" transform="rotate(-25 50 70)"/>${star5(40, 32, 28, '#ffd23f', '#c99400')}<path d="M80 12 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 z" fill="#8fd3ff"/>`) },
+  { id: 'music-notes', svg: S_(`<path d="M30 80 L30 24 L78 12 L78 66" stroke="#5e35b1" stroke-width="6" fill="none"/><path d="M30 24 L78 12 L78 26 L30 38 Z" fill="#5e35b1"/><ellipse cx="22" cy="80" rx="12" ry="9" fill="#ff4fa3" stroke="#5e35b1" stroke-width="3"/><ellipse cx="70" cy="68" rx="12" ry="9" fill="#ff4fa3" stroke="#5e35b1" stroke-width="3"/>`) },
+  { id: 'big-star', svg: S_(star5(50, 54, 46, '#ffcc1f', '#c98a00') + `<path d="M50 20 L56 40 L50 36 Z" fill="#fff6b0"/>`) },
+  { id: 'heart', svg: S_(heart(50, 52, 3.4, '#ff4f8b') + `<ellipse cx="32" cy="34" rx="7" ry="4" fill="#fff9" transform="rotate(-30 32 34)"/>`) },
+  { id: 'sparkles', svg: S_(`<path d="M40 10 l7 20 l20 7 l-20 7 l-7 20 l-7 -20 l-20 -7 l20 -7 z" fill="#ffd23f" stroke="#c99400" stroke-width="2"/><path d="M74 52 l5 13 l13 5 l-13 5 l-5 13 l-5 -13 l-13 -5 l13 -5 z" fill="#8fd3ff" stroke="#2b8fd6" stroke-width="2"/><path d="M24 70 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 z" fill="#ff9ad5"/>`) },
+  { id: 'flower-crown', svg: W_(`<path d="M10 40 Q100 20 190 40" stroke="#43a047" stroke-width="6" fill="none"/>${[[26, 36, '#ff5aa5'], [62, 28, '#ffd23f'], [100, 24, '#9b5cff'], [138, 28, '#ff7043'], [174, 36, '#29b6f6']].map(([x, y, c]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-9" rx="7" ry="10" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="#fff59d"/></g>`).join('')}`), w: 2 },
+  { id: 'rainbow', svg: W_(`${['#e53935', '#ff9800', '#ffeb3b', '#43a047', '#1e88e5', '#8e24aa'].map((c, i) => `<path d="M${20 + i * 8} 58 A ${80 - i * 8} ${50 - i * 6} 0 0 1 ${180 - i * 8} 58" stroke="${c}" stroke-width="8" fill="none"/>`).join('')}`), w: 2 },
+  { id: 'butterfly', svg: S_(`<path d="M50 50 C 30 10, 4 20, 12 46 C 4 70, 30 84, 50 56 Z" fill="#9b5cff" stroke="#4527a0" stroke-width="3"/><path d="M50 50 C 70 10, 96 20, 88 46 C 96 70, 70 84, 50 56 Z" fill="#ff5aa5" stroke="#9c1452" stroke-width="3"/><rect x="46" y="28" width="8" height="48" rx="4" fill="#333"/><path d="M48 30 Q40 14 34 12 M52 30 Q60 14 66 12" stroke="#333" stroke-width="3" fill="none"/><circle cx="28" cy="40" r="6" fill="#fff8"/><circle cx="72" cy="40" r="6" fill="#fff8"/>`) },
+];
+</script>
+<script>(() => {
+'use strict';
+const W = 1080, H = 1920;
+const $ = s => document.querySelector(s);
+const COLORS = ['#e53935','#ff7043','#ff9800','#ffca28','#ffee58','#d4e157','#66bb6a','#2e7d32','#26a69a','#4dd0e1','#42a5f5','#1565c0','#7e57c2','#ab47bc','#f06292','#ffcdd2','#a1887f','#6d4c41','#bdbdbd','#757575','#212121','#ffffff'];
+const stickerMap = {}; STICKERS.forEach(s => { s.url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.svg); stickerMap[s.id] = s; });
+
+// ---------- storage (IndexedDB) ----------
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('printidoo-popstar', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pages');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function dbGet(k) { try { const d = await db(); return await new Promise(res => { const q = d.transaction('pages').objectStore('pages').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function dbSet(k, v) { try { const d = await db(); d.transaction('pages', 'readwrite').objectStore('pages').put(v, k); } catch (e) {} }
+async function dbDel(k) { try { const d = await db(); d.transaction('pages', 'readwrite').objectStore('pages').delete(k); } catch (e) {} }
+
+// ---------- home ----------
+const grid = $('#grid');
+async function renderHome() {
+  grid.innerHTML = '';
+  for (const p of PAGES) {
+    const t = document.createElement('button');
+    t.className = 'tile' + (p.special ? ' special' : '');
+    const saved = await dbGet(p.id);
+    const img = new Image(); img.alt = p.title;
+    img.src = saved && saved.thumb ? saved.thumb : p.src;
+    t.appendChild(img);
+    t.insertAdjacentHTML('beforeend', `<div class="lbl">${p.special ? '✨ ' : ''}${p.title}</div>` + (saved && saved.thumb ? '<div class="done">⭐</div>' : ''));
+    t.onclick = () => openPage(p);
+    grid.appendChild(t);
+  }
+}
+
+// ---------- editor state ----------
+const cColor = $('#color'), cLines = $('#lines'), stage = $('#stage'), wrap = $('#wrap'), stk = $('#stk');
+const ctx = cColor.getContext('2d', { willReadFrequently: true });
+const lctx = cLines.getContext('2d');
+let page = null, lineMask = null, barrier = null, scale = 1, offX = 0, offY = 0;
+let tool = 'fill', color = COLORS[0], size = 24;
+let stickers = []; let selected = null; let undoStack = [], redoStack = [];
+let dirty = false, saveTimer = null;
+
+function layout() {
+  const r = wrap.getBoundingClientRect();
+  scale = Math.min((r.width - 16) / W, (r.height - 16) / H);
+  offX = (r.width - W * scale) / 2; offY = (r.height - H * scale) / 2;
+  stage.style.transform = `translate(${offX}px,${offY}px) scale(${scale})`;
+}
+window.addEventListener('resize', () => { if (page) layout(); });
+
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+
+async function openPage(p) {
+  page = p; $('#home').hidden = true; $('#editor').hidden = false; $('#ptitle').textContent = p.title;
+  layout();
+  undoStack = []; redoStack = []; selected = null; $('#selbar').hidden = true;
+  const img = await loadImg(p.src);
+  // lines layer
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  const t = tmp.getContext('2d'); t.fillStyle = '#fff'; t.fillRect(0, 0, W, H); t.drawImage(img, 0, 0, W, H);
+  const d = t.getImageData(0, 0, W, H).data;
+  lineMask = new Uint8Array(W * H);
+  const out = lctx.createImageData(W, H); const o = out.data;
+  for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+    if (d[j] < 128) { lineMask[i] = 1; o[j] = o[j + 1] = o[j + 2] = 20; o[j + 3] = 255; }
+  }
+  lctx.putImageData(out, 0, 0);
+  barrier = dilate(lineMask, 2);
+  // color layer
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  stickers = [];
+  const saved = await dbGet(p.id);
+  if (saved) {
+    if (saved.color) { try { const ci = await loadImg(saved.color); ctx.drawImage(ci, 0, 0); } catch (e) {} }
+    if (saved.stickers) stickers = saved.stickers;
+  }
+  renderStickers();
+  setTool(p.special ? 'stickers' : 'fill');
+  stk.querySelectorAll('.hint').forEach(h => h.remove());
+  if (p.special && !stickers.length) {
+    const h = document.createElement('div'); h.className = 'hint'; h.textContent = '👇 Drag clothes and accessories onto the pop star!';
+    wrap.appendChild(h); setTimeout(() => h.remove(), 5000);
+  }
+}
+
+function dilate(mask, r) {
+  const a = new Uint8Array(W * H), b = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) { const row = y * W; for (let x = 0; x < W; x++) { let v = 0; for (let k = -r; k <= r && !v; k++) { const xx = x + k; if (xx >= 0 && xx < W && mask[row + xx]) v = 1; } a[row + x] = v; } }
+  for (let y = 0; y < H; y++) { for (let x = 0; x < W; x++) { let v = 0; for (let k = -r; k <= r && !v; k++) { const yy = y + k; if (yy >= 0 && yy < H && a[yy * W + x]) v = 1; } b[y * W + x] = v; } }
+  return b;
+}
+
+// ---------- undo ----------
+function pushUndo(entry) { undoStack.push(entry); if (undoStack.length > 30) undoStack.shift(); redoStack = []; markDirty(); }
+function snapRect(x, y, w, h) { x = Math.max(0, x | 0); y = Math.max(0, y | 0); w = Math.min(W - x, Math.ceil(w)); h = Math.min(H - y, Math.ceil(h)); return { type: 'px', x, y, img: ctx.getImageData(x, y, Math.max(1, w), Math.max(1, h)) }; }
+function applyEntry(e) {
+  if (e.type === 'px') { const cur = ctx.getImageData(e.x, e.y, e.img.width, e.img.height); ctx.putImageData(e.img, e.x, e.y); return { type: 'px', x: e.x, y: e.y, img: cur }; }
+  if (e.type === 'st') { const cur = { type: 'st', list: JSON.parse(JSON.stringify(stickers)) }; stickers = e.list; deselect(); renderStickers(); return cur; }
+  if (e.type === 'all') { const cur = { type: 'all', img: ctx.getImageData(0, 0, W, H), list: JSON.parse(JSON.stringify(stickers)) }; ctx.putImageData(e.img, 0, 0); stickers = e.list; deselect(); renderStickers(); return cur; }
+}
+$('#undo').onclick = () => { const e = undoStack.pop(); if (e) { redoStack.push(applyEntry(e)); markDirty(); } };
+$('#redo').onclick = () => { const e = redoStack.pop(); if (e) { undoStack.push(applyEntry(e)); markDirty(); } };
+function stickerUndo() { pushUndo({ type: 'st', list: JSON.parse(JSON.stringify(stickers)) }); }
+
+// ---------- fill ----------
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function floodFill(px, py) {
+  px = px | 0; py = py | 0; if (px < 0 || py < 0 || px >= W || py >= H) return;
+  let start = py * W + px;
+  if (barrier[start]) { // find nearest open pixel
+    let best = -1;
+    for (let r = 1; r <= 8 && best < 0; r++) for (let dy = -r; dy <= r && best < 0; dy++) for (let dx = -r; dx <= r; dx++) {
+      const x = px + dx, y = py + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x; if (!barrier[i]) { best = i; break; }
+    }
+    if (best < 0) return; start = best;
+  }
+  const region = new Uint8Array(W * H); const stack = [start];
+  let minX = W, minY = H, maxX = 0, maxY = 0;
+  while (stack.length) {
+    const i = stack.pop(); if (region[i]) continue; const y = (i / W) | 0; let x = i - y * W;
+    let l = x; while (l > 0 && !barrier[y * W + l - 1] && !region[y * W + l - 1]) l--;
+    let r = x; while (r < W - 1 && !barrier[y * W + r + 1] && !region[y * W + r + 1]) r++;
+    if (l < minX) minX = l; if (r > maxX) maxX = r; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    for (let xx = l; xx <= r; xx++) {
+      const k = y * W + xx; region[k] = 1;
+      if (y > 0) { const u = k - W; if (!region[u] && !barrier[u] && (xx === l || region[u - 1] || barrier[u - 1])) stack.push(u); }
+      if (y < H - 1) { const dn = k + W; if (!region[dn] && !barrier[dn] && (xx === l || region[dn - 1] || barrier[dn - 1])) stack.push(dn); }
+    }
+  }
+  // grow 3px under the barrier halo (not across real lines)
+  const G = 3; minX = Math.max(0, minX - G); minY = Math.max(0, minY - G); maxX = Math.min(W - 1, maxX + G); maxY = Math.min(H - 1, maxY + G);
+  for (let g = 0; g < G; g++) {
+    const add = [];
+    for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
+      const i = y * W + x; if (region[i] || lineMask[i]) continue;
+      if ((x > 0 && region[i - 1]) || (x < W - 1 && region[i + 1]) || (y > 0 && region[i - W]) || (y < H - 1 && region[i + W])) add.push(i);
+    }
+    for (const i of add) region[i] = 1;
+  }
+  const w = maxX - minX + 1, h = maxY - minY + 1;
+  const before = ctx.getImageData(minX, minY, w, h); pushUndo({ type: 'px', x: minX, y: minY, img: before });
+  const img = ctx.getImageData(minX, minY, w, h); const d = img.data; const [R, Gc, B] = hexRgb(color);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (region[(y + minY) * W + x + minX]) { const j = (y * w + x) * 4; d[j] = R; d[j + 1] = Gc; d[j + 2] = B; d[j + 3] = 255; } }
+  ctx.putImageData(img, minX, minY);
+}
+
+// ---------- pointer on canvas ----------
+function toStage(e) { const r = wrap.getBoundingClientRect(); return { x: (e.clientX - r.left - offX) / scale, y: (e.clientY - r.top - offY) / scale }; }
+let drawing = null;
+cColor.addEventListener('pointerdown', e => {
+  e.preventDefault(); deselect();
+  const p = toStage(e);
+  if (tool === 'fill') { floodFill(p.x, p.y); return; }
+  if (tool === 'brush' || tool === 'eraser') {
+    cColor.setPointerCapture(e.pointerId);
+    drawing = { pts: [p], snap: ctx.getImageData(0, 0, W, H), minX: p.x, minY: p.y, maxX: p.x, maxY: p.y };
+    ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = size; ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color;
+    ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(p.x, p.y, size / 2, 0, Math.PI * 2); ctx.fill();
+  }
+});
+cColor.addEventListener('pointermove', e => {
+  if (!drawing) return; const p = toStage(e); const last = drawing.pts[drawing.pts.length - 1];
+  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); drawing.pts.push(p);
+  drawing.minX = Math.min(drawing.minX, p.x); drawing.minY = Math.min(drawing.minY, p.y); drawing.maxX = Math.max(drawing.maxX, p.x); drawing.maxY = Math.max(drawing.maxY, p.y);
+});
+function endDraw() {
+  if (!drawing) return; const m = size;
+  const x = Math.max(0, Math.floor(drawing.minX - m)), y = Math.max(0, Math.floor(drawing.minY - m));
+  const x2 = Math.min(W, Math.ceil(drawing.maxX + m)), y2 = Math.min(H, Math.ceil(drawing.maxY + m));
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d').putImageData(drawing.snap, 0, 0);
+  pushUndo({ type: 'px', x, y, img: tmp.getContext('2d').getImageData(x, y, x2 - x, y2 - y) });
+  drawing = null;
+}
+cColor.addEventListener('pointerup', endDraw); cColor.addEventListener('pointercancel', endDraw);
+
+// ---------- stickers ----------
+function renderStickers() {
+  stk.innerHTML = '';
+  stickers.forEach((s, idx) => {
+    const def = stickerMap[s.id]; if (!def) return;
+    const el = document.createElement('div'); el.className = 's' + (selected === idx ? ' sel' : '');
+    const w = s.size * (def.w || 1), h = s.size * (def.w ? 0.3 * def.w : 1);
+    Object.assign(el.style, { left: (s.x - w / 2) + 'px', top: (s.y - h / 2) + 'px', width: w + 'px', height: h + 'px', transform: `rotate(${s.rot || 0}deg)` });
+    el.innerHTML = `<img src="${def.url}" alt="">`;
+    el.addEventListener('pointerdown', ev => startMove(ev, idx));
+    stk.appendChild(el);
+  });
+}
+function select(idx) { selected = idx; $('#selbar').hidden = idx == null; renderStickers(); }
+function deselect() { if (selected != null) { selected = null; $('#selbar').hidden = true; renderStickers(); } }
+let moving = null;
+function startMove(ev, idx) {
+  ev.preventDefault(); ev.stopPropagation();
+  const p = toStage(ev); const s = stickers[idx];
+  moving = { idx, dx: p.x - s.x, dy: p.y - s.y, saved: JSON.parse(JSON.stringify(stickers)), moved: false, id: ev.pointerId };
+  if (selected !== idx) select(idx);
+}
+window.addEventListener('pointermove', ev => {
+  if (!moving || ev.pointerId !== moving.id) return; const p = toStage(ev); const s = stickers[moving.idx];
+  s.x = Math.max(0, Math.min(W, p.x - moving.dx)); s.y = Math.max(0, Math.min(H, p.y - moving.dy)); moving.moved = true;
+  const el = stk.children[moving.idx]; const def = stickerMap[s.id]; const w = s.size * (def.w || 1), h = s.size * (def.w ? 0.3 * def.w : 1);
+  el.style.left = (s.x - w / 2) + 'px'; el.style.top = (s.y - h / 2) + 'px';
+});
+window.addEventListener('pointerup', ev => { if (moving && ev.pointerId === moving.id) { if (moving.moved) pushUndo({ type: 'st', list: moving.saved }); moving = null; } });
+$('#selbar').addEventListener('click', e => {
+  const a = e.target.closest('button')?.dataset.a; if (a == null || selected == null) return;
+  stickerUndo(); const s = stickers[selected];
+  if (a === 'bigger') s.size = Math.min(900, s.size * 1.2);
+  if (a === 'smaller') s.size = Math.max(40, s.size / 1.2);
+  if (a === 'rotl') s.rot = (s.rot || 0) - 15;
+  if (a === 'rotr') s.rot = (s.rot || 0) + 15;
+  if (a === 'front') { stickers.push(stickers.splice(selected, 1)[0]); selected = stickers.length - 1; }
+  if (a === 'del') { stickers.splice(selected, 1); selected = null; $('#selbar').hidden = true; }
+  renderStickers();
+});
+// tray: tap to add, or drag onto the picture
+const tray = $('#tray');
+STICKERS.forEach(def => {
+  const b = document.createElement('div'); b.className = 'ti' + (def.w ? ' wide' : ''); b.innerHTML = `<img src="${def.url}" alt="">`;
+  let ghost = null, startPt = null;
+  b.addEventListener('pointerdown', ev => { ev.preventDefault(); startPt = { x: ev.clientX, y: ev.clientY }; b.setPointerCapture(ev.pointerId); });
+  b.addEventListener('pointermove', ev => {
+    if (!startPt) return;
+    if (!ghost && Math.hypot(ev.clientX - startPt.x, ev.clientY - startPt.y) > 8) { ghost = document.createElement('div'); ghost.className = 'drag'; ghost.innerHTML = `<img src="${def.url}">`; if (def.w) ghost.style.width = '160px'; document.body.appendChild(ghost); }
+    if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; }
+  });
+  const finish = (ev, cancel) => {
+    if (!startPt) return;
+    if (ghost) {
+      ghost.remove(); ghost = null;
+      const r = wrap.getBoundingClientRect();
+      if (!cancel && ev.clientY < r.bottom && ev.clientY > r.top) { const p = toStage(ev); addSticker(def.id, p.x, p.y); }
+    } else if (!cancel) addSticker(def.id, W / 2 + (Math.random() - .5) * 200, H / 2 + (Math.random() - .5) * 200);
+    startPt = null;
+  };
+  b.addEventListener('pointerup', ev => finish(ev, false)); b.addEventListener('pointercancel', ev => finish(ev, true));
+  tray.appendChild(b);
+});
+function addSticker(id, x, y) { stickerUndo(); stickers.push({ id, x: Math.max(0, Math.min(W, x)), y: Math.max(0, Math.min(H, y)), size: stickerMap[id].w ? 220 : 160, rot: 0 }); select(stickers.length - 1); }
+
+// ---------- tools ----------
+function setTool(t) {
+  tool = t; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#palette').hidden = t === 'stickers' || t === 'eraser'; tray.hidden = t !== 'stickers';
+  $('#sizes').style.visibility = (t === 'brush' || t === 'eraser') ? 'visible' : 'hidden';
+}
+document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.t));
+document.querySelectorAll('#sizes button').forEach(b => b.onclick = () => { size = +b.dataset.s; document.querySelectorAll('#sizes button').forEach(x => x.classList.toggle('on', x === b)); });
+const pal = $('#palette');
+COLORS.forEach((c, i) => { const s = document.createElement('button'); s.className = 'sw' + (i === 0 ? ' on' : ''); s.style.background = c; s.onclick = () => { color = c; pal.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === s)); if (tool !== 'brush') setTool('fill'); }; pal.appendChild(s); });
+
+// ---------- save / autosave ----------
+function markDirty() { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(persist, 800); }
+async function persist() {
+  if (!page || !dirty) return; dirty = false;
+  const full = await composite(); const th = document.createElement('canvas'); th.width = 270; th.height = 480; th.getContext('2d').drawImage(full, 0, 0, 270, 480);
+  await dbSet(page.id, { color: cColor.toDataURL('image/png'), stickers, thumb: th.toDataURL('image/jpeg', .8) });
+}
+async function composite() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.drawImage(cColor, 0, 0); x.drawImage(cLines, 0, 0);
+  for (const s of stickers) {
+    const def = stickerMap[s.id]; if (!def) continue; const img = await loadImg(def.url);
+    const w = s.size * (def.w || 1), h = s.size * (def.w ? 0.3 * def.w : 1);
+    x.save(); x.translate(s.x, s.y); x.rotate((s.rot || 0) * Math.PI / 180); x.drawImage(img, -w / 2, -h / 2, w, h); x.restore();
+  }
+  x.font = 'bold 26px sans-serif'; x.fillStyle = '#00000055'; x.textAlign = 'right'; x.fillText('Printidoo', W - 24, H - 22);
+  return c;
+}
+$('#save').onclick = async () => {
+  deselect(); dirty = true; await persist();
+  const c = await composite();
+  c.toBlob(async blob => {
+    const name = `my-popstar-${page.id}.png`;
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My Pop Star coloring' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    toast('Saved! 🎉');
+  }, 'image/png');
+};
+$('#back').onclick = async () => { deselect(); await persist(); page = null; $('#editor').hidden = true; $('#home').hidden = false; renderHome(); };
+$('#clear').onclick = () => confirmBox('<h3>Start over?</h3>This clears all colors and stickers on this picture.', () => {
+  pushUndo({ type: 'all', img: ctx.getImageData(0, 0, W, H), list: JSON.parse(JSON.stringify(stickers)) });
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); stickers = []; deselect(); renderStickers();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+function confirmBox(html, yes, okOnly) {
+  $('#mtext').innerHTML = html; $('#modal').hidden = false; $('#mno').hidden = !!okOnly;
+  $('#myes').onclick = () => { $('#modal').hidden = true; yes && yes(); }; $('#mno').onclick = () => { $('#modal').hidden = true; };
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 1800); }
+$('#howto').onclick = e => { e.preventDefault(); confirmBox(`<h3>How to use 🎨</h3>🪣 <b>Fill</b>: pick a color, tap an area.<br>🖍️ <b>Draw</b>: color freely with your finger.<br>🧽 <b>Erase</b>: rub out colors.<br>⭐ <b>Stickers</b>: drag clothes and accessories onto your picture. Tap a sticker to make it bigger, smaller, turn it or remove it.<br>↩️ Undo · 💾 Save to your photos.<br><br><b>Tip:</b> on iPhone/iPad tap Share ⬆️ then "Add to Home Screen" to keep the book like an app. It also works offline.`, null, true); };
+
+renderHome();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
